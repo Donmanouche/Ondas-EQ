@@ -9,7 +9,7 @@ set(ONDAS_JUCE_DIR "${ONDAS_SHARED_DEPS}/JUCE-8.0.15" CACHE PATH "JUCE 8 checkou
 set(ONDAS_CLAP_JUCE_DIR "${ONDAS_SHARED_DEPS}/clap-juce-extensions" CACHE PATH "clap-juce-extensions checkout")
 set(ONDAS_ZL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ZLEqualizer" CACHE PATH "ZLEqualizer checkout (DSP base)")
 
-project(OndasEQ VERSION 0.1.0 LANGUAGES C CXX)
+project(OndasEQ VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

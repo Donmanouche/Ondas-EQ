@@ -22,9 +22,9 @@ A smart equaliser plug-in for Linux, in VST3 and CLAP.
 
 Download the latest version from the [Releases](../../releases) page. Linux x86-64, Ubuntu 22.04 and later.
 
-- **Ubuntu, Debian and derivatives**: install `ondas-eq_0.1.0_amd64.deb`. The plug-in goes to `/usr/lib/vst3` and
+- **Ubuntu, Debian and derivatives**: install the `.deb` package. The plug-in goes to `/usr/lib/vst3` and
   `/usr/lib/clap`.
-- **Other distributions**: unzip `OndasEQ-0.1.0-linux-x86_64.zip`, then copy `Ondas EQ.vst3` to `~/.vst3` and
+- **Other distributions**: unzip the `.zip`, then copy `Ondas EQ.vst3` to `~/.vst3` and
   `Ondas EQ.clap` to `~/.clap`.
 
 Then rescan the plug-ins in your host.

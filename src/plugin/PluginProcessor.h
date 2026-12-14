@@ -145,6 +145,8 @@ public:
     std::atomic<int> auditionBand{-1};
     // learning stops by itself after this many seconds of input (0: when Learn is pressed again); saved with the project
     std::atomic<int> learnLimitSeconds{30};
+    std::atomic<int64_t> learnPassSamples{0};   // samples heard in the current learning pass (audio thread)
+    [[nodiscard]] double learnPassSeconds() const { return static_cast<double>(learnPassSamples.load()) / currentRate(); }
 
     // undo / redo of the plug-in's own settings (message thread): a checkpoint before each edit from the editor
     void checkpoint();
@@ -172,6 +174,7 @@ public:
 
 private:
     bool wasBypassed = false;
+    bool wasLearning = false, timerSawLearning = false;
     using Snapshot = std::vector<float>;   // every parameter's normalised value, in getParameters() order
     [[nodiscard]] Snapshot snapshot() const;
     void restore(const Snapshot& s);

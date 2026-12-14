@@ -221,7 +221,7 @@ void SmartView::refresh() {
     // header
     String learnText = "Learn";
     const int limit = proc.learnLimitSeconds.load();
-    if (learning) learnText = "Learning " + String(static_cast<int>(v.inputSeconds)) + (limit > 0 ? " / " + String(limit) : String()) + " s";
+    if (learning) learnText = "Learning " + String(static_cast<int>(proc.learnPassSeconds())) + (limit > 0 ? " / " + String(limit) : String()) + " s";
     else if (v.inputLearnt) learnText = "Learnt " + String(static_cast<int>(v.inputSeconds)) + " s";
     if (learn.getButtonText() != learnText) learn.setButtonText(learnText);
     String refsText = v.references.isEmpty() ? String("Choose a target...")
@@ -404,7 +404,7 @@ void SmartView::paint(Graphics& g) {
     paintGraph(g);
     paintLane(g);
     if (paramValue(params::kSmartLearn) > 0.5f && proc.learnLimitSeconds.load() > 0) {   // learning: how far along
-        const double done = std::clamp(proc.getMatch().view().inputSeconds / proc.learnLimitSeconds.load(), 0.0, 1.0);
+        const double done = std::clamp(proc.learnPassSeconds() / proc.learnLimitSeconds.load(), 0.0, 1.0);
         const auto b = learn.getBounds().toFloat().reduced(6.f, 0.f).withTop(static_cast<float>(learn.getBottom()) + 2.f).withHeight(2.f);
         g.setColour(line);
         g.fillRect(b);

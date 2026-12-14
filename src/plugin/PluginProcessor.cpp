@@ -356,8 +356,15 @@ void OndasProcessor::timerCallback() {
         else if (runtimeProfileIndex.load() > 0 && smartProfile->load() != runtimeParam) clearRuntimeProfile();
     }
     if (param(params::kAutoGain)->load() > 0.5f) updateAutoGain();
-    if (const int limit = learnLimitSeconds.load(); limit > 0 && smartLearn->load() > 0.5f)   // learning stops by itself
-        if (matchEngine.view().inputSeconds >= limit) setParam(params::kSmartLearn, 0.f);
+    // learning stops by itself: after `limit` seconds of this pass (counted by the audio thread from the pass's start,
+    // not from what the previous pass learnt)
+    {   // a new pass also starts its count here, when no audio runs (the audio thread does it otherwise)
+        const bool learning = smartLearn->load() > 0.5f;
+        if (learning && !timerSawLearning) learnPassSamples = 0;
+        timerSawLearning = learning;
+    }
+    if (const int limit = learnLimitSeconds.load(); limit > 0 && smartLearn->load() > 0.5f)
+        if (learnPassSamples.load() >= static_cast<int64_t>(limit * currentRate())) setParam(params::kSmartLearn, 0.f);
     if (++displayTick >= 5) {   // twice a second
         displayTick = 0;
         publishDisplay();
@@ -761,6 +768,12 @@ void OndasProcessor::processActive(AudioBuffer<float>& buffer) {
     if (auto* ph = getPlayHead())
         if (const auto pos = ph->getPosition(); pos && pos->getIsPlaying())
             if (const auto t = pos->getTimeInSamples()) songSample = *t;
+    {   // the length of the current learning pass
+        const bool learning = smartLearn->load() > 0.5f;
+        if (learning && !wasLearning) learnPassSamples = 0;
+        if (learning) learnPassSamples += n;
+        wasLearning = learning;
+    }
     const bool liveModel = smartOn->load() > 0.5f && param(params::kMatchDynamic)->load() > 0.5f && param(params::kSmartTarget)->load() < 0.5f;
     if (smartLearn->load() > 0.5f || adaptiveWanted() || liveModel) smartEngine.push(al, ar, n, songSample, isNonRealtime());   // learning, or live (adaptive zones)
     if (groupOn->load() > 0.5f) smartEngine.pushActivity(al, ar, n);   // how much this track plays now (its group)
