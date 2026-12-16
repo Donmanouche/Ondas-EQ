@@ -11,8 +11,10 @@ namespace ondas::ui {
 using namespace juce;
 
 namespace {
-const Colour kBackground{0xff1d2126}, kPlot{0xff16191d}, kGrid{0xff2c3239}, kText{0xffe8eaed}, kDim{0xff9aa3ad},
-    kCurve{0xff4fb3bf}, kSide{0xffb07fd8}, kMid{0xffe0b04f}, kPre{0xff5a636d}, kPost{0xff6f9fd0}, kSmart{0xff6cc070},
+// the palette of the other tabs: the EQ curve in the green of a correction (as on the Smart tab), the input spectrum
+// grey, the output pale green, the smart correction teal; Mid amber and Side violet as everywhere
+const Colour kBackground = palette::background, kPlot = palette::plot, kGrid = palette::grid, kText = palette::text, kDim = palette::dim,
+    kCurve = palette::smart, kSide = palette::side, kMid = palette::mid, kPre = palette::input, kPost{0xffa8cfae}, kSmart = palette::accent,
     kMatch{0xffe08a4f};
 constexpr float kHandle = 7.f;
 const char* kTypeNames[kNumBandTypes] = {"Bell", "Flat Top", "Low Cut", "High Cut", "Low Shelf", "High Shelf", "Tilt"};
@@ -70,7 +72,7 @@ EqView::EqView(OndasProcessor& p) : proc(p) {
     auto attachToggle = [this](Toggle& t, const char* id, const String& text) {
         t.button.setButtonText(text);
         t.button.setColour(ToggleButton::textColourId, kText);
-        t.button.setColour(ToggleButton::tickColourId, kCurve);
+        t.button.setColour(ToggleButton::tickColourId, palette::accent);
         if (id) t.attachment = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(proc.state, id, t.button);
         addAndMakeVisible(t.button);
     };
@@ -89,7 +91,7 @@ EqView::EqView(OndasProcessor& p) : proc(p) {
 
     auto setupKnob = [this](Knob& k, const String& name) {
         k.slider.setTextBoxStyle(Slider::TextBoxBelow, false, 72, 18);
-        k.slider.setColour(Slider::rotarySliderFillColourId, kCurve);
+        k.slider.setColour(Slider::rotarySliderFillColourId, palette::accent);
         k.label.setText(name, dontSendNotification);
         k.label.setJustificationType(Justification::centred);
         k.label.setFont(FontOptions(12.f));

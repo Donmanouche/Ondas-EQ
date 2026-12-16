@@ -222,7 +222,10 @@ void SmartView::refresh() {
     String learnText = "Learn";
     const int limit = proc.learnLimitSeconds.load();
     if (learning) learnText = "Learning " + String(static_cast<int>(proc.learnPassSeconds())) + (limit > 0 ? " / " + String(limit) : String()) + " s";
-    else if (v.inputLearnt) learnText = "Learnt " + String(static_cast<int>(v.inputSeconds)) + " s";
+    // after a pass: the length played (the analysis lags its last window behind, about a second short); from a saved
+    // project: what was learnt
+    const double learntSeconds = proc.learnPassSeconds() > 0.5 ? proc.learnPassSeconds() : v.inputSeconds;
+    if (!learning && v.inputLearnt) learnText = "Learnt " + String(roundToInt(learntSeconds)) + " s";
     if (learn.getButtonText() != learnText) learn.setButtonText(learnText);
     String refsText = v.references.isEmpty() ? String("Choose a target...")
                       : v.style.isNotEmpty()      ? v.style
@@ -282,7 +285,7 @@ void SmartView::refresh() {
         st = "Choose a target: a style, a genre, a profile, analysis files or reference tracks.";
     else if (!v.hasInput) st = "Press Learn and play the track to measure it, or load the input from a file.";
     else {
-        const String from = v.inputLearnt ? String(static_cast<int>(v.inputSeconds)) + " s of input" : "the input file " + v.inputLabel;
+        const String from = v.inputLearnt ? String(roundToInt(learntSeconds)) + " s of input" : "the input file " + v.inputLabel;
         st = (isOn ? "Correcting toward " : "Off. Turn it on to correct toward ") + targetName + ", from " + from
              + (profileTarget && proc.modelInUse() ? ", with the trained model." : ".");
         if (paramValue(params::kMatchDynamic) > 0.5f) st = (isOn ? "Following the input toward " : "Off. Dynamic, toward ") + targetName + ".";
